@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kit: playbooks and a work log for Claude Code</title>
+<meta name="description" content="kit is a Claude Code plugin. Give it a task and it picks a playbook, checks the result in the running app, stops for your yes, and writes the day down.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2326465c'/%3E%3Cpath d='M7 13h13V9h6v14h-6v-4H7z' fill='%23ffcb2e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --foam: #26465c;
+  --cut: #15303f;
+  --under: #ffcb2e;
+  --steel: #d3dee4;
+  --page: #edf2f5;
+  --ink: #10242f;
+  --soft: #48606e;
+  --line: #c3d0d8;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.55 Archivo, system-ui, sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { font-stretch: 118%; font-weight: 750; letter-spacing: -.02em; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5.2vw, 4rem); max-width: 15ch; }
+h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .92em; }
+:focus-visible { outline: 3px solid var(--under); outline-offset: 3px; }
+main :focus-visible, footer :focus-visible { outline-color: #0b6fb3; }
+.bench :focus-visible { outline-color: var(--under); }
+
+/* bench */
+.bench { background: var(--foam); color: #fff; padding: 28px 0 72px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+.top b { font-size: 1.5rem; font-stretch: 118%; font-weight: 800; }
+.intro { display: grid; grid-template-columns: 3fr 2fr; gap: 24px 48px; align-items: end; margin: 56px 0 44px; }
+.intro p { color: #dbe6ec; font-size: 1.125rem; max-width: 46ch; }
+.work { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: start; }
+
+.tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tool { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 12px 12px 14px; border-radius: 8px; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.tool:hover { background: #2d5169; }
+.tool svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tool .hole { fill: var(--cut); stroke: var(--cut); stroke-width: 7; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
+.tool .piece { fill: var(--steel); transition: transform .28s ease-out, opacity .22s; }
+.tool .piece .d { fill: var(--foam); }
+.tool strong { display: block; margin-top: 10px; font-weight: 700; line-height: 1.2; }
+.tool span { display: block; color: #c4d4dd; font-size: .9rem; line-height: 1.35; margin-top: 3px; }
+.tool[aria-pressed=true] .hole { fill: var(--under); stroke: var(--under); }
+.tool[aria-pressed=true] .piece { transform: translateY(-16px); opacity: 0; }
+
+/* the note */
+.note { background: #fff; color: var(--ink); border-radius: 4px; padding: 26px 26px 28px; min-height: 100%; }
+.note h2 { font-size: 1.3rem; }
+.note h3 { font-size: 1rem; font-weight: 700; margin: 0 0 4px; }
+.note .say { font-family: var(--mono); font-size: .88rem; line-height: 1.5; background: var(--page); padding: 10px 12px; border-radius: 4px; margin: 16px 0 14px; overflow-wrap: anywhere; }
+.steps { margin: 0; padding: 0 0 0 1.35em; }
+.steps li { padding: 2px 0 2px 2px; }
+.steps li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
+.stage { min-height: 318px; }
+.empty { color: var(--soft); margin-top: 14px; }
+.stop { margin-top: 14px; padding: 14px; background: #fff3c9; border-radius: 4px; }
+.stop p { font-weight: 600; }
+.stop div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btn { appearance: none; font: inherit; font-weight: 650; cursor: pointer; border-radius: 4px; padding: 8px 16px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+.btn.yes { background: var(--ink); color: #fff; }
+.btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.free { margin-top: 14px; color: var(--soft); }
+.log { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; display: grid; gap: 14px; }
+.log ul { list-style: none; margin: 0; padding: 0; font-size: .97rem; line-height: 1.4; }
+.log li { padding: 3px 0 3px 1.5em; text-indent: -1.5em; }
+.log li::before { content: ""; display: inline-block; width: .72em; height: .72em; margin-right: .78em; border-radius: 2px; background: var(--foam); }
+#carry li::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.log .none { color: var(--soft); }
+.log .none::before { display: none; }
+.log .none { padding-left: 0; text-indent: 0; }
+
+/* rest */
+main section.wrap { padding-top: 88px; }
+.pair { display: grid; grid-template-columns: 4fr 8fr; gap: 24px 48px; }
+.pair > div > p { color: var(--soft); margin-top: 12px; max-width: 36ch; }
+.day { margin: 0; }
+.day > div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 4px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.day > div:first-child, .rules li:first-child { border-top: 0; padding-top: 4px; }
+.day dt { font-weight: 700; }
+.day dd { margin: 0; max-width: 62ch; }
+.day code { background: #fff; padding: 2px 6px; border-radius: 3px; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rules li { padding: 13px 0; border-top: 1px solid var(--line); max-width: 70ch; }
+.rules b { font-weight: 700; }
+.install { background: var(--under); margin-top: 80px; padding: 56px 0 60px; }
+.install .pair > div > p { color: var(--ink); }
+.cmd { background: var(--ink); color: #fff; border-radius: 6px; padding: 18px 20px; }
+.cmd pre { margin: 0; overflow-x: auto; font: 500 .95rem/1.8 var(--mono); }
+.cmd button { margin-top: 12px; border-color: #fff; color: #fff; }
+.install .pair > div > .after { margin-top: 16px; max-width: 62ch; }
+footer { padding: 32px 0 48px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 32px; color: var(--soft); }
+
+@media (max-width: 900px) {
+  .intro, .work, .pair { grid-template-columns: minmax(0, 1fr); }
+  .intro { margin: 40px 0 32px; }
+  .stage { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .tray { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .tool { padding: 10px 8px 12px; }
+  .note { padding: 20px 18px 22px; }
+  .day > div { grid-template-columns: 1fr; }
+  main section.wrap { padding-top: 60px; }
+  .cmd pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="bench">
+  <div class="wrap">
+    <div class="top"><b>kit</b><a href="https://github.com/KenPrz/kit">View on GitHub</a></div>
+    <div class="intro">
+      <h1>Take out a tool. Put it back with proof.</h1>
+      <p>kit is a Claude Code plugin with nine playbooks and a work log. Give it a task and it picks the steps, checks the result, stops for your yes, and writes the day down.</p>
+    </div>
+    <div class="work">
+      <div class="tray" id="tray" role="group" aria-label="Playbooks"></div>
+      <div class="note" id="note">
+        <h2>Today's note</h2>
+        <div class="stage" id="stage" aria-live="polite"><p class="empty">Pick a tool to see how that playbook runs. This is a walkthrough with made-up tasks.</p></div>
+        <div class="log">
+          <div><h3>Done</h3><ul id="done"><li class="none">Nothing yet</li></ul></div>
+          <div><h3>Carry over</h3><ul id="carry"><li class="none">Nothing waiting</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <noscript><p>The tray needs JavaScript. The playbooks are onboard, feature, bug, triage, audit, qa, review, tickets and release. Read them <a href="https://github.com/KenPrz/kit/tree/main/plugin/skills/start/playbooks">on GitHub</a>.</p></noscript>
+  </div>
+</header>
+
+<main>
+  <section class="wrap pair">
+    <div><h2>A day with it</h2><p>You say what you need. You don't have to name a playbook.</p></div>
+    <dl class="day">
+      <div><dt>Morning</dt><dd><code>/kit:start</code><br>Reads yesterday's note, checks the tickets and PRs it names, and suggests one first task.</dd></div>
+      <div><dt>Each task</dt><dd><code>/kit:start fix the login bug</code><br>Runs the matching playbook, then adds one line to today's note.</dd></div>
+      <div><dt>End of day</dt><dd><code>/kit:close-day</code><br>Gives you a short report to paste, and lists work you haven't committed or pushed.</dd></div>
+      <div><dt>After days away</dt><dd><code>/kit:realign</code><br>Finds what fell out of the last seven notes and puts it back on today.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap pair">
+    <div><h2>Where it stops</h2><p>These wait for your yes, every time. One yes covers one action.</p></div>
+    <ul class="rules">
+      <li><b>Merging</b> to the default branch</li>
+      <li><b>Deploying</b> anywhere</li>
+      <li><b>Deleting data</b> or force-pushing a shared branch</li>
+      <li><b>Posting</b> anything other people read: reviews, tickets, comments, messages</li>
+      <li>It never connects to a production database. It gives you the SQL.</li>
+      <li>These are instructions to an AI, not a lock. Keep branch protection on.</li>
+    </ul>
+  </section>
+
+  <section class="wrap pair">
+    <div><h2>What it holds to</h2><p>Four of the ten principles, adapted from <a href="https://github.com/cursor/plugins/tree/main/pstack">pstack</a> by Lauren Tan.</p></div>
+    <ul class="rules">
+      <li><b>Prove it works.</b> Run the real screen or endpoint. "It compiles" doesn't count.</li>
+      <li><b>Fix root causes.</b> Reproduce the bug, then trace it to the first thing that went wrong.</li>
+      <li><b>Tests that can fail.</b> Take the fix out and watch the test go red.</li>
+      <li><b>Encode the lesson.</b> The second time you need an instruction, turn it into a script.</li>
+    </ul>
+  </section>
+
+  <div class="install">
+    <div class="wrap pair">
+      <div><h2>Install it</h2><p>You need Claude Code, git and the GitHub CLI.</p></div>
+      <div>
+        <div class="cmd">
+          <pre id="cmds">claude plugin marketplace add KenPrz/kit
+claude plugin install kit@kit</pre>
+          <button class="btn" id="copy" type="button">Copy commands</button>
+        </div>
+        <p class="after">Then start Claude Code and run <code>/kit:init</code>. It asks a few questions and sets up your work log in a private repo of your own.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <a href="https://github.com/KenPrz/kit#readme">Read the guide</a>
+  <a href="https://github.com/KenPrz/kit/tree/main/plugin/skills/start/playbooks">Read the playbooks</a>
+  <span>MIT license, by Ken Perez</span>
+</div></footer>
+
+<script>
+const tools = [
+  { id: 'feature', name: 'Feature', use: 'New or changed behavior',
+    art: '<rect x="8" y="12" width="32" height="66" rx="6"/><rect x="36" y="36" width="152" height="18" rx="8"/>', detail: '<rect x="120" y="42" width="56" height="6" rx="3"/>',
+    say: 'let people export orders as CSV', steps: ['Trace the code it touches', 'Name the data shape first', 'Build one unit, test it, then the next', 'Export a real file from the running app', 'Open a PR with the proof attached'],
+    ask: 'Merge #218 into main?', done: 'CSV export merged, #218', held: 'Merge #218, CSV export' },
+  { id: 'bug', name: 'Bug', use: 'One broken thing',
+    art: '<path d="M22 22A27 27 0 1 1 22 68L40 56V34Z"/><rect x="58" y="36" width="96" height="18"/><path fill-rule="evenodd" d="M192 45a22 22 0 1 0-44 0a22 22 0 1 0 44 0M181 45a11 11 0 1 1-22 0a11 11 0 1 1 22 0"/>',
+    say: 'the login button does nothing on Safari', steps: ['Make the bug happen', 'Rule out causes until one is left', 'Commit a test that fails', 'Fix it everywhere it occurs', 'Log in on Safari again'],
+    ask: 'Merge #219 into main?', done: 'Safari login fixed, #219', held: 'Merge #219, Safari login' },
+  { id: 'audit', name: 'Audit', use: 'What is wrong with this area?',
+    art: '<path fill-rule="evenodd" d="M78 45a32 32 0 1 0-64 0a32 32 0 1 0 64 0M68 45a22 22 0 1 1-44 0a22 22 0 1 1 44 0"/><rect x="76" y="37" width="112" height="16" rx="7"/>',
+    say: 'audit our permission checks', steps: ['List every endpoint in scope', 'Check each one against the rules', 'Prove each finding, then try to disprove it', 'Rank them and say what was not checked'],
+    free: 'Nothing to approve. An audit changes no code.', done: 'Permissions audit: 4 findings, 1 serious' },
+  { id: 'onboard', name: 'Onboard', use: 'A new job, repo or codebase',
+    art: '<path d="M10 16L50 29H182A6 6 0 0 1 188 35V55A6 6 0 0 1 182 61H50L10 74Z"/>', detail: '<rect x="82" y="40" width="30" height="10" rx="5"/>',
+    say: 'onboard me to these two repos', steps: ['Clone them side by side', 'Read the guides, schema and recent PRs', 'Get everything running', 'Follow one request from screen to database', 'Write the guide, then test it on a fresh agent'],
+    free: 'Nothing to approve. The guide stays on your machine.', done: 'Both apps run, workspace guide written' },
+  { id: 'qa', name: 'QA', use: 'Test a finished change',
+    art: '<rect x="8" y="25" width="184" height="40" rx="5"/>', detail: '<rect x="74" y="35" width="52" height="20" rx="10"/><circle cx="32" cy="45" r="8"/><circle cx="168" cy="45" r="8"/>',
+    say: 'test the new checkout', steps: ['Confirm which build is running', 'Write cases with exact expected results', 'Run them and save a screenshot of each', 'Clean up the test data'],
+    ask: 'Post "7 of 8 passed" to ABC-131?', done: 'Checkout tested, 7 of 8 passed', held: 'Post checkout results to ABC-131' },
+  { id: 'release', name: 'Release', use: 'Staging or production',
+    art: '<path fill-rule="evenodd" d="M70 45a29 29 0 1 0-58 0a29 29 0 1 0 58 0M52 45a11 11 0 1 1-22 0a11 11 0 1 1 22 0"/><path d="M66 38H190V68H178V52H166V62H154V52H66Z"/>',
+    say: 'get 1.8 ready to ship', steps: ['Read the deploy files, not old notes', 'List what ships and how to roll back', 'Find the steps the pipeline skips', 'Write checks to run on the data first'],
+    ask: 'Deploy 1.8 to production?', done: '1.8 deployed and checked live', held: 'Deploy 1.8, plan is ready' },
+  { id: 'tickets', name: 'Tickets', use: 'Work to write up',
+    art: '<path d="M8 22A14 14 0 0 1 22 8H78A14 14 0 0 1 92 22V70H168V62H176V82H8Z"/>', detail: '<circle cx="50" cy="42" r="19"/>',
+    say: 'turn this spec into tickets', steps: ['Cut the work so one person can finish each piece', 'Put it in order', 'Draft each one with checks a tester can run'],
+    ask: 'File these 5 tickets?', done: '5 tickets filed, ABC-140 to 144', held: 'File 5 drafted tickets' },
+  { id: 'review', name: 'Review', use: "Other people's PRs",
+    art: '<path d="M8 45L42 32H164V58H42Z"/><rect x="162" y="32" width="28" height="26" rx="6"/>', detail: '<rect x="56" y="43" width="96" height="4"/><rect x="160" y="32" width="4" height="26"/>',
+    say: 'review the open PRs', steps: ['Read the ticket before the diff', 'Check every acceptance criterion', "Run the PR's own tests", 'Draft short comments on exact lines'],
+    ask: 'Post 3 comments on #214 and request changes?', done: '#214 reviewed, changes requested', held: 'Post review of #214' },
+  { id: 'triage', name: 'Triage', use: 'A list of bugs to sort',
+    art: '<path d="M190 45C142 6 72 12 8 39C70 26 126 27 152 45C126 63 70 64 8 51C72 78 142 84 190 45Z"/>',
+    say: 'which of these 30 bugs are still real?', steps: ['Check each one against the current code', 'Give each exactly one state', 'Group the ones that share a cause', 'Draft the hand-offs'],
+    ask: 'Update 30 tickets and post 6 comments?', done: '30 bugs sorted: 14 fixed, 11 real, 5 need info', held: 'Post triage of 30 bugs' },
+];
+
+const $ = id => document.getElementById(id);
+const tray = $('tray'), stage = $('stage');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let run = 0;
+
+for (const t of tools) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tool'; b.id = t.id; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<svg viewBox="0 0 200 90" aria-hidden="true"><g class="hole">${t.art}</g><g class="piece">${t.art}<g class="d">${t.detail || ''}</g></g></svg><strong>${t.name}</strong><span>${t.use}</span>`;
+  b.onclick = () => take(t);
+  tray.append(b);
+}
+
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
+const wait = ms => new Promise(r => setTimeout(r, still.matches ? 0 : ms));
+
+function hold(id) { for (const b of tray.children) b.setAttribute('aria-pressed', String(b.id === id)); }
+
+function log(list, text) {
+  const ul = $(list);
+  ul.querySelector('.none')?.remove();
+  if (![...ul.children].some(li => li.textContent === text)) ul.append(el('li', '', text));
+}
+
+function finish(t, list, message) {
+  log(list, list === 'done' ? t.done : t.held);
+  if (list === 'done' && t.held) {
+    [...$('carry').children].find(li => li.textContent === t.held)?.remove();
+    if (!$('carry').children.length) $('carry').append(el('li', 'none', 'Nothing waiting'));
+  }
+  stage.append(el('p', 'free', message));
+  hold(null);
+}
+
+async function take(t) {
+  const mine = ++run;
+  hold(t.id);
+  stage.replaceChildren(el('p', 'say', '/kit:start ' + t.say));
+  if (innerWidth <= 900) $('note').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+  const ol = el('ol', 'steps');
+  stage.append(ol);
+  for (const s of t.steps) {
+    await wait(420);
+    if (mine !== run) return;
+    ol.append(el('li', '', s));
+  }
+  await wait(420);
+  if (mine !== run) return;
+  if (!t.ask) return finish(t, 'done', t.free);
+
+  const box = el('div', 'stop'), row = el('div');
+  const yes = el('button', 'btn yes', 'Yes'), no = el('button', 'btn', 'Not yet');
+  yes.type = no.type = 'button';
+  yes.onclick = () => { box.remove(); finish(t, 'done', 'You said yes. Logged, and the tool is back.'); };
+  no.onclick = () => { box.remove(); finish(t, 'carry', "Held. It's on the list for tomorrow morning."); };
+  row.append(yes, no);
+  box.append(el('p', '', t.ask), row);
+  stage.append(box);
+}
+
+$('copy').onclick = async () => {
+  let ok = true;
+  try { await navigator.clipboard.writeText($('cmds').textContent); } catch { ok = false; getSelection().selectAllChildren($('cmds')); }
+  $('copy').textContent = ok ? 'Copied' : 'Selected. Press Ctrl+C or ⌘C';
+  setTimeout(() => $('copy').textContent = 'Copy commands', 2000);
+};
+</script>
+</body>
+</html>
