@@ -1,0 +1,7 @@
+{
+  "userIgnoreFilters": [
+    "plugin/",
+    ".claude-plugin/",
+    "README.md"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "kit",
+  "description": "A work log and playbooks for Claude Code.",
+  "owner": { "name": "Ken Perez", "url": "https://github.com/KenPrz" },
+  "plugins": [
+    { "name": "kit", "description": "Work log, morning brief and playbooks, run on pstack-style principles.", "source": "./plugin", "category": "productivity" }
+  ]
+}

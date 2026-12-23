@@ -1,0 +1,57 @@
+/* Formal memorandum, A4, black and white. Frozen: do not edit per document. */
+@page {
+  size: A4; margin: 22mm 25mm 20mm 25mm;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt "Liberation Serif", serif; }
+}
+/* <body class="confidential"> adds the footer mark. Also keep the p.class-mark line at the top. */
+@page confidential { @bottom-left { content: "CONFIDENTIAL"; font: bold 8pt "Liberation Serif", serif; letter-spacing: .5pt; } }
+body.confidential { page: confidential; }
+html { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 10.5pt; line-height: 1.32; color: #000; }
+body { margin: 0; }
+p { margin: 0 0 7pt; text-align: justify; orphans: 2; widows: 2; }
+
+.class-mark { text-align: right; font-weight: bold; font-size: 9pt; letter-spacing: 1pt; margin: 0 0 14pt; }
+.memo-title { text-align: center; font-size: 15pt; font-weight: bold; letter-spacing: 3pt; margin: 0 0 14pt; }
+table.memo-head { border: none; width: 100%; margin: 0 0 4pt; }
+table.memo-head td { border: none; padding: 1.5pt 0; vertical-align: top; font-size: 11pt; }
+table.memo-head td:first-child { width: 22mm; font-weight: bold; }
+hr.rule { border: none; border-top: 1.5pt solid #000; margin: 6pt 0 14pt; }
+
+h2 { font-size: 11pt; font-weight: bold; text-transform: uppercase; margin: 14pt 0 6pt; page-break-after: avoid; }
+h3 { font-size: 11pt; font-weight: bold; font-style: italic; margin: 9pt 0 5pt; page-break-after: avoid; }
+
+/* numbered paragraphs */
+p.np { padding-left: 9mm; text-indent: -9mm; }
+p.np .n { display: inline-block; width: 9mm; text-indent: 0; }
+ol.sub { list-style-type: lower-alpha; margin: -2pt 0 7pt 9mm; padding-left: 7mm; }
+ol.sub li { margin-bottom: 4pt; text-align: justify; }
+
+table.grid { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.5pt; line-height: 1.3; }
+table.grid th, table.grid td { border: .6pt solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+table.grid th { background: #e8e8e8; font-weight: bold; }
+table.grid thead { display: table-header-group; }
+table.grid tr { page-break-inside: avoid; }
+.tcap { font-size: 9.5pt; font-weight: bold; margin: 8pt 0 2pt; page-break-after: avoid; }
+td.c, th.c { text-align: center; }
+
+.signature { margin-top: 14pt; page-break-inside: avoid; }
+.signature p { text-align: left; margin: 0; }
+.sigline { margin-top: 24pt !important; border-top: .6pt solid #000; width: 70mm; padding-top: 2pt; }
+.received { margin-top: 14pt; border: .6pt solid #000; padding: 6pt 8pt; page-break-inside: avoid; }
+.received p { text-align: left; margin: 0 0 10pt; }
+
+.annex { page-break-before: always; }
+.annex h2 { text-align: center; margin-top: 0; }
+.annex .sub { text-align: center; font-weight: bold; margin: -2pt 0 10pt; }
+
+.doc-title { text-align: center; font-size: 14pt; font-weight: bold; letter-spacing: 1pt; line-height: 1.3; margin: 0 0 4pt; }
+.doc-sub { text-align: center; margin: 0 0 14pt; }
+table.memo-head td:first-child { width: 30mm; }
+
+/* steps in an annex, plain notes, code, links to annexes */
+ol.steps { margin: 0 0 8pt 9mm; padding-left: 7mm; }
+ol.steps li { margin-bottom: 3pt; text-align: left; }
+p.who { margin: 0 0 6pt; text-align: left; }
+code { font-family: "Liberation Mono", monospace; font-size: 9pt; }
+a { color: #000; text-decoration: underline; }
+.tnote { font-size: 9pt; margin: 2pt 0 10pt; text-align: left; }

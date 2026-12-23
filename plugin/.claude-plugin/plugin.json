@@ -1,0 +1,6 @@
+{
+  "name": "kit",
+  "version": "2.1.0",
+  "description": "Work log, morning brief and playbooks, run on pstack-style principles.",
+  "author": { "name": "Ken Perez", "url": "https://github.com/KenPrz" }
+}
