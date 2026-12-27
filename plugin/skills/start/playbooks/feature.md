@@ -10,6 +10,6 @@
    - a fallback hides missing wiring: assert the exact number
    - a neighboring test pins the old behavior: search all tests for the rule you changed
 7. **Docs.** Fix every sentence the change made false.
-8. **Open the PR** with Why, What changed, Blast radius, Verification (real output), and deploy steps when there are any. Run `code-review` on the branch first. Hand back without waiting for CI; check CI before any merge.
+8. **Open the PR** with Why, What changed, Blast radius, Verification (real output), and deploy steps when there are any. Run `code-review` on the branch first. Hand back without waiting for CI, and log `Land #N` under **Carry over** so the PR is not forgotten. `land.md` takes it from there.
 
 **Reply:** what works now and how to try it, what you skipped, open decisions.

@@ -79,6 +79,7 @@ You do not name a playbook. Say what you need:
 | [triage](plugin/skills/start/playbooks/triage.md) | A list of bugs | Each bug in one state, with an owner |
 | [audit](plugin/skills/start/playbooks/audit.md) | "What is wrong with this area?" | Ranked findings with evidence. No code changes. |
 | [qa](plugin/skills/start/playbooks/qa.md) | A finished change | Pass or fail per case, with screenshots |
+| [land](plugin/skills/start/playbooks/land.md) | Your own open PR | A merged PR, or the name of what it waits for |
 | [review](plugin/skills/start/playbooks/review.md) | Other people's PRs | A verdict per PR and draft comments |
 | [tickets](plugin/skills/start/playbooks/tickets.md) | Work to write up | Tickets in order, with owners |
 | [release](plugin/skills/start/playbooks/release.md) | Staging or production | A plan with a rollback, then a check of the live system |
@@ -160,7 +161,7 @@ Keep this repo private. It fills with names, clients and details of production s
 | `templates/` | The start of each kind of note |
 | `inbox.md` | Loose thoughts. The morning brief sorts them. |
 
-`Home.md` shows the open items in Obsidian. An unticked **Carry over** line comes back in the next morning brief. The rules for a good line are in [LOGGING.md](plugin/LOGGING.md).
+`Home.md` shows the open items in Obsidian. An unticked **Plan** or **Carry over** line moves to the next day's note by itself. The rules for a good line are in [LOGGING.md](plugin/LOGGING.md).
 
 ## Scripts
 
