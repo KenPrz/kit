@@ -1,6 +1,6 @@
 ---
 name: start
-description: Start a task (/kit:start <the task>) and it runs the matching playbook. See also /kit:brief, :close-day, :realign, :improve, :init.
+description: Start a task (/kit:start <the task>) and it runs the matching playbook. See also /kit:explain, :brief, :close-day, :realign, :improve, :init.
 disable-model-invocation: true
 ---
 

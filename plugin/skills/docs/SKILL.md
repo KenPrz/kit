@@ -24,6 +24,7 @@ The date is today. The file goes where the project keeps its documents, named af
 | Body paragraphs | `p.np`, numbered 1, 2, 3 … through the whole body, never restarted per section |
 | Lettered points | `ol.sub` under the paragraph that introduces them |
 | Tables | `table.grid` with `<thead>`, a `p.tcap` caption (`Table 1. …`), at most 5 columns |
+| Figures | `figure.fig` with inline SVG and a `p.fcap` caption (`Figure 1. …`). Read `assets/figures.md` first |
 | Annexes | `section.annex` with `id="annex-a"`; each starts a new page. Steps for a person go here as `ol.steps`, not in the body |
 | Annex references | Every "Annex A" in the text is `<a href="#annex-a">Annex A</a>`, in the body and in other annexes |
 | Confidential | `<body class="confidential">` plus the `p.class-mark` line. Not confidential: neither |
@@ -34,7 +35,7 @@ Prose: load the `documenting` skill. Persons by role unless the user gives names
 **Build and check:**
 
 ```bash
-weasyprint doc.html doc.pdf
+uvx weasyprint doc.html doc.pdf
 pdfinfo doc.pdf | grep Pages
 pdfinfo -dests doc.pdf            # one line per annex id
 pdftoppm -r 60 -png doc.pdf "$SCRATCH/doc-page"   # your scratch directory; then look at every page image

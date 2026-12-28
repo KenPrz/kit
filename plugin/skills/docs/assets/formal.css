@@ -55,3 +55,8 @@ p.who { margin: 0 0 6pt; text-align: left; }
 code { font-family: "Liberation Mono", monospace; font-size: 9pt; }
 a { color: #000; text-decoration: underline; }
 .tnote { font-size: 9pt; margin: 2pt 0 10pt; text-align: left; }
+
+/* figures: inline SVG and a caption; rules in figures.md */
+figure.fig { margin: 8pt 0 10pt; page-break-inside: avoid; text-align: center; }
+figure.fig svg { width: 100%; height: auto; }
+.fcap { font-size: 9.5pt; font-weight: bold; margin: 4pt 0 0; text-align: center; }

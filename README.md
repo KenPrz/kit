@@ -65,6 +65,7 @@ You do not name a playbook. Say what you need:
 | `/kit:start <task>` | Runs a task with the matching playbook |
 | `/kit:close-day` | Groups today's work by project and finds loose ends |
 | `/kit:realign` | Finds missed items and puts them back on today |
+| `/kit:explain <topic>` | Asks how well you know a topic, then explains it at that level |
 | `/kit:improve` | Changes kit. Say what to change, or let it look for friction in the log. |
 | `/kit:init` | Sets up a PC or a new job, then tests each part |
 
@@ -200,4 +201,4 @@ plugin/scripts/log.test.sh && plugin/scripts/workspace.test.sh
 
 ## Credits
 
-The principles are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT). kit is under the [MIT license](LICENSE).
+The principles are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT). The figure rules and the layout checker in `docs` come from [diagram-design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery (MIT). kit is under the [MIT license](LICENSE).
