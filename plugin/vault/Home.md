@@ -1,6 +1,6 @@
 # Home
 
-A private work log. `/kit:start` reads the newest `daily/` note every morning.
+A private work log. `/kit:brief` reads the newest `daily/` note every morning.
 
 ## Open work
 ```dataview

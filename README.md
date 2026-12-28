@@ -44,7 +44,7 @@ flowchart LR
 
 | When | Type | You get |
 |---|---|---|
-| Morning | `/kit:start` | What is open, what is blocked, and one suggested first task |
+| Morning | `/kit:brief` | What is open, what is blocked, and one suggested first task |
 | Each task | `/kit:start <the task>` | The task, done with the matching playbook |
 | End of day | `/kit:close-day` | A short report to paste, and tomorrow's list |
 | After days away | `/kit:realign` | Items that fell out of the log in the last 7 notes |
@@ -61,7 +61,8 @@ You do not name a playbook. Say what you need:
 
 | Command | Does |
 |---|---|
-| `/kit:start` | Gives the morning brief. With a task, runs a playbook. |
+| `/kit:brief` | Gives the morning brief and suggests a first task |
+| `/kit:start <task>` | Runs a task with the matching playbook |
 | `/kit:close-day` | Groups today's work by project and finds loose ends |
 | `/kit:realign` | Finds missed items and puts them back on today |
 | `/kit:improve` | Changes kit. Say what to change, or let it look for friction in the log. |

@@ -1,6 +1,6 @@
 ---
 name: start
-description: Morning brief from the work log, or give it a task and it runs the matching playbook. Also: /kit:init, :improve, :close-day, :realign.
+description: Start a task (/kit:start <the task>) and it runs the matching playbook. See also /kit:brief, :close-day, :realign, :improve, :init.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,7 @@ disable-model-invocation: true
 
 Settings: `~/.claude/kit.env` (`VAULT`, `WORK`, `GH_USER`, `TRACKER`, `TRACKER_USER`). File or key missing → tell the user to run `/kit:init` and stop. `../../` paths are relative to this skill's base directory.
 
-Arguments given → go to **Route**. None → **Morning brief**.
-
-## Morning brief
-
-1. `git -C "$VAULT" pull -q`, then read the newest note under `daily/` and every `status: open` note in `work/`, `releases/`, `decisions/`.
-2. Check the live state of the tickets and PRs they name. Finished → set that note's `status: done`.
-3. Run `../../scripts/log.sh` to create today's note; it brings the last note's unticked items along. Move everything in `inbox.md` into its **Plan**.
-4. Brief the user: carry-over, blocked, their open PRs with age and state, open decisions, releases in flight, then one suggested first task. Done when the user picks one; route it.
+No task given → ask what the task is, and mention `/kit:brief`. Then **Route**.
 
 ## Route
 

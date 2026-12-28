@@ -39,4 +39,4 @@ One AskUserQuestion round, at most 4 questions, skipping anything proven above:
 3. `~/.claude/CLAUDE.md` should tell every session to log finished tasks. Missing or pointing at an old path → show the user this line and add it on a yes: `After each finished task, run <this plugin's scripts/log.sh, absolute path> "<what changed and the outcome>"; rules in LOGGING.md beside its folder.`
 4. Prove each: the file sources cleanly; `../../scripts/log.sh` (from this skill's base directory) prints today's note; the log repo is private; the tracker answers a read; `WORK` holds at least one git repo; each skill above is present, or the user accepts it missing.
 
-Done when every line is ✅ or the user accepted the ❌. End with the checklist, then: "Next: run `/kit:start`", or for a new job, "Next: run `/kit:start onboard`".
+Done when every line is ✅ or the user accepted the ❌. End with the checklist, then: "Next: run `/kit:brief`", or for a new job, "Next: run `/kit:start onboard`".
